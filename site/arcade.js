@@ -1,3 +1,4 @@
+import {motionOff} from './scenery.js';
 const stops = [
   ['dachshund', 'Dachshund at the movies'],
   ['chocolate', 'Cold chocolate counter'],
@@ -16,7 +17,7 @@ export function journey(round) {
     const state = index === round ? 'current' : index < round ? 'visited' : '';
     return '<li class="' + state + '"><img src="./art/' + asset + '.png" alt=""></li>';
   }).join('');
-  return '<div class="journey"><ol aria-hidden="true">' + markers + '</ol><div class="postcard"><strong>' + place + '</strong><img alt="" src="./art/scene-' + scenes[round] + '.png"></div></div>';
+  return '<div class="journey" data-round="' + round + '"><ol aria-hidden="true">' + markers + '</ol><div class="postcard"><strong>' + place + '</strong><img alt="" src="./art/scene-' + scenes[round] + '.png"></div></div>';
 }
 
 export const welcome = `<section class="board">
@@ -95,6 +96,10 @@ export function attachNudge(container, selected, round) {
   container.innerHTML='<button class="nudge" type="button"><img src="./art/'+pet.id+'.png" alt="">'+pet.action+'</button><p class="idea" aria-live="polite"></p>';
   let next=0;
   container.querySelector('button').onclick=()=>{
+    const sprite = container.querySelector('img');
+    sprite.classList.remove('finds-clue');
+    void sprite.offsetWidth;
+    sprite.classList.add('finds-clue');
     container.querySelector('p').textContent=nudges[round][next];
     next=(next+1)%nudges[round].length;
   };
@@ -102,18 +107,17 @@ export function attachNudge(container, selected, round) {
 
 export function playSplash(stage) {
   const button = stage.querySelector('.splash-control');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   button.onclick = () => {
     stage.classList.remove('splashing');
     void stage.offsetWidth;
     stage.classList.add('splashing');
     button.textContent = 'Splash again ↘';
-    if (reduced.matches) stage.classList.toggle('at-pool');
+    if (motionOff()) stage.classList.toggle('at-pool');
   };
 }
 
 export function celebrate(target) {
-  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!target || motionOff()) return;
   const burst = document.createElement('span');
   burst.className = 'confetti';
   burst.setAttribute('aria-hidden','true');

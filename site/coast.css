@@ -1,0 +1,42 @@
+/* An illustrated horizon stays behind the opaque game board. */
+:root{--sky-top:#9cd8ee;--sky-bottom:#ffe6bb;--sun:#fff1ae}
+:root[data-sky=afternoon]{--sky-top:#93ccc8;--sky-bottom:#ffd7a0;--sun:#ffe692}
+:root[data-sky=dusk]{--sky-top:#a9a0cd;--sky-bottom:#ffc7ac;--sun:#ffdb9c}
+body{isolation:isolate;background:#a7dbd2;min-height:100vh;padding:clamp(20px,6vh,55px) 10px}
+.coast{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(var(--sky-top),var(--sky-bottom) 65%,#85d5c9 66%)}
+.sun-disc{position:absolute;right:7%;top:13%;width:clamp(38px,5vw,86px);aspect-ratio:1;border-radius:50%;background:var(--sun);box-shadow:0 0 0 9px #fff3cf35}
+.cloud-bank{position:absolute;left:-335px;right:-335px;height:34px;opacity:.87;mask-image:url('./art/clouds.png');mask-repeat:repeat-x;mask-size:220px 34px;background:var(--sun)}
+.far{top:4%;opacity:.76}.near{top:25%;opacity:.58;mask-size:335px 34px}
+.shore{position:absolute;top:48%;width:100%;height:198px;background:url('./art/coastline.png') center bottom/1024px 198px repeat-x;image-rendering:pixelated}
+.sea{position:absolute;top:calc(48% + 197px);bottom:0;width:100%;background:#60c9c0}
+.foam{position:absolute;top:calc(48% + 126px);bottom:0;left:-256px;right:0;background:url('./art/wavelets.png') 0 0/256px 60px repeat;image-rendering:pixelated;opacity:.64}
+.ferry{position:absolute;top:calc(48% + 134px);left:4%;width:42px;background:#43505c;clip-path:polygon(0 70%,20% 70%,20% 28%,32% 28%,32% 0,60% 0,60% 28%,74% 28%,74% 65%,100% 65%,88% 100%,12% 100%);height:22px}
+.ferry i{position:absolute;top:38%;left:25%;width:19px;height:4px;background:repeating-linear-gradient(90deg,#ffe1a1 0 4px,transparent 4px 6px)}
+.buoy{position:absolute;right:5%;top:82%;width:18px;height:23px;background:linear-gradient(#d37568 35%,#ffe8b2 35% 62%,#c86b61 62%);clip-path:polygon(42% 0,57% 0,63% 46%,88% 76%,90% 91%,10% 91%,12% 76%,37% 46%)}
+header,main{border-inline:2px solid #3c4559}header{border-top:2px solid #3c4559;border-radius:16px 16px 0 0}main{border-bottom:2px solid #3c4559;border-radius:0 0 16px 16px;box-shadow:0 7px 0 #36586628}
+#status:not(:empty){margin:8px auto;padding:12px 20px;background:var(--paper);border-radius:10px}
+nav{align-items:center}#motion{font:650 .75rem/1.1 system-ui;padding:7px 9px;color:#38334d;background:#f8e9c7;border:1px solid #96846c;border-radius:20px;box-shadow:none}#motion:disabled{opacity:.7;cursor:default}
+.postcard{position:relative}.postcard::after{content:'';position:absolute;inset:0 0 0 46%;pointer-events:none;background:linear-gradient(108deg,transparent 33%,#fff8dd60 45%,transparent 56%);background-size:220% 100%;background-position:125% 0;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .far{animation:cloud-drift 58s linear infinite}.near{animation:cloud-drift 39s linear infinite reverse;--cloud-step:335px}
+ .foam{animation:water-drift 27s linear infinite}.buoy{animation:bob 3.4s ease-in-out infinite}.ferry{animation:cross-bay 48s linear infinite}
+ .postcard:after{animation:postcard-glint 1s ease-out .16s}.nudge .finds-clue{animation:fetch-idea .55s ease-in-out}
+ .writer-cards label:has(:checked) span{animation:card-stamp .24s ease-out}
+}
+@keyframes cloud-drift{to{transform:translateX(var(--cloud-step,220px))}}
+@keyframes water-drift{to{transform:translateX(256px)}}
+@keyframes bob{50%{transform:translateY(-4px) rotate(7deg)}}
+@keyframes cross-bay{from{transform:translateX(-10vw)}to{transform:translateX(108vw)}}
+@keyframes postcard-glint{0%{opacity:0;background-position:125% 0}30%{opacity:.9}100%{opacity:0;background-position:-25% 0}}
+@keyframes fetch-idea{40%{transform:translate(7px,-4px) rotate(-10deg)}75%{transform:translateX(-2px)}}
+@keyframes card-stamp{50%{transform:scale(.97) rotate(-1deg)}}
+html.still *,html.still *::after,html.still *::before{animation:none!important;transition:none!important}
+.still .at-pool .rider{left:58%;top:58%}.still .at-pool .ripple{opacity:1}.still .confetti{display:none}
+@media(max-width:610px){body{padding:30px 6px 16px}.far{top:0}.near{top:12px}.sun-disc{top:4px;right:8%;width:20px}.coast{background:linear-gradient(var(--sky-top),var(--sky-bottom) 48%,#85d5c9 53%)}nav{gap:9px}header{padding-inline:14px}main{padding-inline:clamp(13px,4vw,23px)}}
+
+@media(max-width:610px){
+ body{padding-top:64px}
+ .shore{top:10px;height:54px;background-size:375px 72px}
+ .sea{top:63px}.foam{top:52px}
+ .ferry{top:43px;width:31px;height:16px}
+}

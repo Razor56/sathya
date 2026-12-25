@@ -1,4 +1,5 @@
 import {welcome, journey, practice, dealPractice, sidekickPicker, attachNudge, playSplash, celebrate} from './arcade.js';
+import {setSky} from './scenery.js';
 import {rounds} from './rounds.js';
 const main=document.querySelector('main'), status=document.querySelector('#status');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -8,7 +9,9 @@ let draft;
 try{draft=JSON.parse(localStorage.getItem(storageKey));}catch{}
 draft ||= {name:'',answers:Array(7).fill(''),step:-1,receipt:crypto.randomUUID()};
 function persist(){localStorage.setItem(storageKey,JSON.stringify(draft));}
-function show(html){main.innerHTML=html;status.textContent='';window.scrollTo(0,0);}
+function show(html){main.innerHTML=html;
+ setSky(Number(main.querySelector('[data-round]')?.dataset.round ?? (main.querySelector('.ticket') ? 6 : 0)));
+ status.textContent='';window.scrollTo(0,0);}
 async function api(path,body,code){
  const base=window.SATHYA_API;
  if(!base && location.hostname==='razor56.github.io') throw Error('Submissions will open once the game host finishes setup. Your answers are saved on this device.');
