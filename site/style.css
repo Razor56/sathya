@@ -32,3 +32,39 @@ button{box-shadow:0 3px 0 #24203c;border:2px solid #302843;border-radius:9px;tra
 .idea{font-family:var(--serif);margin:.6em 0}.idea:empty{display:none}
 .envelope{width:100%;min-height:155px;background:#fbe5a9;color:var(--ink);display:grid;place-content:center;justify-items:center;gap:5px;border:2px dashed #6f5061}.envelope img{width:75px;image-rendering:pixelated}.envelope[hidden]{display:none}
 #clue:not([hidden]){animation:turn .28s ease-out}
+
+.pool-frame{display:grid;align-items:center;background:#a4e9df;overflow:hidden}
+.pool-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:300/170;overflow:hidden}
+.pool-stage .park{display:block;width:100%;height:100%;max-height:none}
+.rider,.jumper{position:absolute;width:21.333%;height:auto;image-rendering:pixelated;pointer-events:none}
+.rider{left:2.3%;top:14.7%}.jumper{left:70%;top:43%;transform-origin:55% 80%}
+.splash-control{position:absolute;right:3%;bottom:4%;padding:4px 12px;border:2px solid #29203b;border-radius:22px;background:#ffe99e;color:#312446;font:bold .85rem/1.5 system-ui}
+.ripple{position:absolute;left:59%;top:77%;width:20%;height:7%;border:3px solid #fff8d1;border-radius:50%;opacity:0;pointer-events:none}
+.postcard{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:hidden;min-height:58px;background:#f8ead4;border:2px solid var(--ink);border-radius:10px}
+.postcard strong{font:italic bold clamp(1rem,3vw,1.25rem)/1.05 var(--serif);padding:8px 0 8px 13px;color:#433254}
+.postcard img{align-self:stretch;width:54%;object-fit:cover;min-height:54px;max-height:82px;image-rendering:pixelated;border-left:2px solid var(--ink)}
+.verdict{position:relative}.confetti{position:absolute;pointer-events:none;left:50%;top:40%;width:0;height:0}.confetti i{position:absolute;width:7px;height:5px;background:#df658e}.confetti i:nth-child(3n){background:#35a69f}.confetti i:nth-child(3n+1){background:#eea329}
+@media(prefers-reduced-motion:no-preference){
+ .jumper{animation:dolphin-hop 1.5s ease-in-out 2}
+ .splashing .rider{animation:ride-slide 1.55s ease-in-out}
+ .splashing .jumper{animation:dolphin-hop 1.3s ease-out .4s}
+ .splashing .ripple{animation:pool-ring .75s ease-out 1s}
+ .postcard{animation:arrive .45s ease-out both}
+ .journey li.current img{animation:marker-hop .5s ease-out}
+ .nudge:active img,.companions label:has(:checked) img{animation:marker-hop .45s ease-out}
+ .confetti i{animation:pixel-pop .85s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){.at-pool .rider{left:58%;top:58%}.at-pool .ripple{opacity:1}}
+@keyframes ride-slide{
+ 0%,8%{left:2.3%;top:14.7%;transform:rotate(0)}
+ 30%{left:16%;top:20%;transform:rotate(20deg)}
+ 57%{left:32%;top:39%;transform:rotate(8deg)}
+ 76%{left:49%;top:51%;transform:rotate(17deg)}
+ 89%{left:59%;top:56%;transform:rotate(-9deg);opacity:1}
+ 100%{left:63%;top:65%;transform:rotate(5deg);opacity:0}
+}
+@keyframes dolphin-hop{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-42%) rotate(-16deg)}75%{transform:translateY(-12%) rotate(8deg)}}
+@keyframes pool-ring{from{transform:scale(.2);opacity:1}to{transform:scale(1.8);opacity:0}}
+@keyframes arrive{from{opacity:.4;transform:translateY(7px) rotate(-1deg)}to{opacity:1;transform:none}}
+@keyframes marker-hop{45%{transform:translateY(-4px) rotate(-7deg)}}
+@keyframes pixel-pop{0%{transform:translate(0,0);opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin));opacity:0}}

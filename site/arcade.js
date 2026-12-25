@@ -8,19 +8,27 @@ const stops = [
   ['letter', 'The last letter']
 ];
 
+const scenes = ['cinema','cafe','lagoon','flume','office','table','post'];
+
 export function journey(round) {
-  const [sprite, place] = stops[round];
+  const [, place] = stops[round];
   const markers = stops.map(([asset], index) => {
     const state = index === round ? 'current' : index < round ? 'visited' : '';
     return '<li class="' + state + '"><img src="./art/' + asset + '.png" alt=""></li>';
   }).join('');
-  return '<div class="journey"><ol aria-hidden="true">' + markers + '</ol><p><img src="./art/' + sprite + '.png" alt="">' + place + '</p></div>';
+  return '<div class="journey"><ol aria-hidden="true">' + markers + '</ol><div class="postcard"><strong>' + place + '</strong><img alt="" src="./art/scene-' + scenes[round] + '.png"></div></div>';
 }
 
 export const welcome = `<section class="board">
   <div class="board-copy"><p class="kicker">Seven rounds · One mystery writer per round</p>
   <h1>For <i>Sathya.</i></h1><p>Leave seven clues. She knows your stories, but can she pick <em>you</em> out of the crowd?</p></div>
-  <img class="park" src="./art/splash-park.png" width="300" height="170" alt="A dachshund queues for a coral water slide while a dolphin jumps out of the pool.">
+  <div class="pool-frame"><div class="pool-stage">
+    <img class="park" src="./art/pool-stage.png" width="300" height="170" alt="A pixel-art water park with a dachshund on the slide and a dolphin in the pool.">
+    <img class="rider" src="./art/dachshund.png" alt="">
+    <img class="jumper" src="./art/dolphin.png" alt="">
+    <i class="ripple" aria-hidden="true"></i>
+    <button class="splash-control" type="button" aria-label="Send the dachshund down the water slide">Splash! ↘</button>
+  </div></div>
 </section>`;
 
 export const practice = `<details class="practice"><summary><img src="./art/cards.png" alt="">Mono Deal break <small>Try a practice hand</small></summary>
@@ -90,4 +98,34 @@ export function attachNudge(container, selected, round) {
     container.querySelector('p').textContent=nudges[round][next];
     next=(next+1)%nudges[round].length;
   };
+}
+
+export function playSplash(stage) {
+  const button = stage.querySelector('.splash-control');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  button.onclick = () => {
+    stage.classList.remove('splashing');
+    void stage.offsetWidth;
+    stage.classList.add('splashing');
+    button.textContent = 'Splash again ↘';
+    if (reduced.matches) stage.classList.toggle('at-pool');
+  };
+}
+
+export function celebrate(target) {
+  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const burst = document.createElement('span');
+  burst.className = 'confetti';
+  burst.setAttribute('aria-hidden','true');
+  for (let i = 0; i < 22; i++) {
+    const piece = document.createElement('i');
+    const angle = (i / 21) * Math.PI;
+    const reach = 45 + (i % 4) * 14;
+    piece.style.setProperty('--dx', Math.round(Math.cos(angle) * reach) + 'px');
+    piece.style.setProperty('--dy', -Math.round(14 + Math.sin(angle) * reach) + 'px');
+    piece.style.setProperty('--spin', (i * 51) + 'deg');
+    burst.append(piece);
+  }
+  target.append(burst);
+  burst.addEventListener('animationend', () => burst.remove(), {once:true});
 }

@@ -1,4 +1,4 @@
-import {welcome, journey, practice, dealPractice, sidekickPicker, attachNudge} from './arcade.js';
+import {welcome, journey, practice, dealPractice, sidekickPicker, attachNudge, playSplash, celebrate} from './arcade.js';
 import {rounds} from './rounds.js';
 const main=document.querySelector('main'), status=document.querySelector('#status');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -31,6 +31,7 @@ function guest(){
  if(n<0){
  show(welcome+'<form class="panel"><label>Your name<input required name="guest" autocomplete="name" maxlength="60" placeholder="The name Sathya knows you by" value="'+esc(draft.name)+'"></label>'+sidekickPicker(draft.pet || 'dachshund')+'<small class="hint">After Sathya plays, the group can read your answers with your name.</small><button type="submit">Start the seven rounds →</button></form>'+practice);
  dealPractice(main.querySelector('.practice'));
+ playSplash(main.querySelector('.pool-stage'));
  onForm(f=>{const name=f.elements.guest.value.trim();if(!name)throw Error('Enter your name to start.');draft.name=name;draft.pet=f.elements.pet.value;draft.step=0;persist();guest();});return;
  }
  show('<p class="kicker">Round '+(n+1)+' of 7</p>'+journey(n)+'<h1>'+esc(rounds[n][0])+'</h1><form class="panel"><label>'+esc(rounds[n][1])+'<textarea name="answer"  maxlength="800" required>'+esc(draft.answers[n])+'</textarea></label><div id="sidekick-nudge"></div>'+(n<2?'<small class="hint">Solo pick +3 · Shared pick +1 · Ruled out 0</small>':'')+'<div class="actions"><button class="secondary" type="button" id="back">Back</button><button type="submit">'+(n===6?'Send my seven answers':'Next round →')+'</button></div></form>');
@@ -57,7 +58,10 @@ function results(data){
 const person=(r,id)=>esc(r.options.find(o=>o.id===id)?.name||'');
 function attribution(r){const hit=r.guess===r.writer;return '<p class="verdict '+(hit?'hit':'miss')+'">'+(hit?'✦ She called it!':'Mystery writer revealed')+'</p><blockquote>'+esc(r.clue)+'</blockquote><p>Sathya guessed <b>'+person(r,r.guess)+'</b>. Written by <b>'+person(r,r.writer)+'</b>.</p>';}
 async function hostAction(body){
- const data=await api('host',{...body,revision:state.revision},roleCode);if(mode()==='host')renderState(data);
+ const data=await api('host',{...body,revision:state.revision},roleCode);if(mode()==='host'){
+   renderState(data);
+   if(body.action==='guess' && data.guess===data.writer) celebrate(main.querySelector('.verdict.hit'));
+ }
 }
 function renderState(data){
  state=data;if(data.phase==='finished'){results(data);return;}
