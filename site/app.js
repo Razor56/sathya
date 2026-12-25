@@ -1,4 +1,4 @@
-import {welcome, journey, practice, dealPractice} from './arcade.js';
+import {welcome, journey, practice, dealPractice, sidekickPicker, attachNudge} from './arcade.js';
 import {rounds} from './rounds.js';
 const main=document.querySelector('main'), status=document.querySelector('#status');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -29,11 +29,12 @@ function guest(){
  }
  const n=draft.step;
  if(n<0){
- show(welcome+'<form class="panel"><label>Your name<input required name="guest" autocomplete="name" maxlength="60" placeholder="The name Sathya knows you by" value="'+esc(draft.name)+'"></label><small class="hint">After Sathya plays, the group can read your answers with your name.</small><button type="submit">Start the seven rounds →</button></form>'+practice);
+ show(welcome+'<form class="panel"><label>Your name<input required name="guest" autocomplete="name" maxlength="60" placeholder="The name Sathya knows you by" value="'+esc(draft.name)+'"></label>'+sidekickPicker(draft.pet || 'dachshund')+'<small class="hint">After Sathya plays, the group can read your answers with your name.</small><button type="submit">Start the seven rounds →</button></form>'+practice);
  dealPractice(main.querySelector('.practice'));
- onForm(f=>{const name=f.elements.guest.value.trim();if(!name)throw Error('Enter your name to start.');draft.name=name;draft.step=0;persist();guest();});return;
+ onForm(f=>{const name=f.elements.guest.value.trim();if(!name)throw Error('Enter your name to start.');draft.name=name;draft.pet=f.elements.pet.value;draft.step=0;persist();guest();});return;
  }
- show('<p class="kicker">Round '+(n+1)+' of 7</p>'+journey(n)+'<h1>'+esc(rounds[n][0])+'</h1><form class="panel"><label>'+esc(rounds[n][1])+'<textarea name="answer"  maxlength="800" required>'+esc(draft.answers[n])+'</textarea></label>'+(n<2?'<small class="hint">Solo pick +3 · Shared pick +1 · Ruled out 0</small>':'')+'<div class="actions"><button class="secondary" type="button" id="back">Back</button><button type="submit">'+(n===6?'Send my seven answers':'Next round →')+'</button></div></form>');
+ show('<p class="kicker">Round '+(n+1)+' of 7</p>'+journey(n)+'<h1>'+esc(rounds[n][0])+'</h1><form class="panel"><label>'+esc(rounds[n][1])+'<textarea name="answer"  maxlength="800" required>'+esc(draft.answers[n])+'</textarea></label><div id="sidekick-nudge"></div>'+(n<2?'<small class="hint">Solo pick +3 · Shared pick +1 · Ruled out 0</small>':'')+'<div class="actions"><button class="secondary" type="button" id="back">Back</button><button type="submit">'+(n===6?'Send my seven answers':'Next round →')+'</button></div></form>');
+ attachNudge(main.querySelector('#sidekick-nudge'),draft.pet,n);
  const field=main.querySelector('textarea');field.oninput=()=>{draft.answers[n]=field.value;persist();};
  main.querySelector('#back').onclick=()=>{draft.step--;persist();guest();};
  onForm(async()=>{if(!field.value.trim())throw Error('Write an answer to continue.');draft.answers[n]=field.value.trim();persist();
@@ -67,7 +68,15 @@ function renderState(data){
  const n=data.round;
  let head='<p class="kicker">Private reveal · '+(n+1)+' / 7</p>'+journey(n)+'<h1>'+esc(rounds[n][0])+'</h1>';
  if(data.guess==null){
- show(head+'<blockquote>'+esc(data.clue)+'</blockquote><form><label>Who wrote this?<select name="writer" required><option value="">Choose a guest</option>'+data.options.map(o=>'<option value="'+o.id+'">'+esc(o.name)+'</option>').join('')+'</select></label><button type="submit">Reveal the writer</button></form>');
+ const cards=data.options.map(o=>'<label><input type="radio" required name="writer" value="'+o.id+'"><span>'+esc(o.name)+'</span></label>').join('');
+ show(head+'<button type="button" class="envelope" aria-expanded="false" aria-controls="clue"><img src="./art/letter.png" alt="">Open the mystery clue</button><div id="clue" hidden><blockquote>'+esc(data.clue)+'</blockquote><form><fieldset class="writer-cards"><legend>Who wrote this?</legend>'+cards+'</fieldset><button type="submit">Lock in my guess →</button></form></div>');
+ const envelope=main.querySelector('.envelope');
+ envelope.onclick=()=>{
+   main.querySelector('#clue').hidden=false;
+   envelope.setAttribute('aria-expanded','true');
+   envelope.hidden=true;
+   main.querySelector('[name=writer]').focus();
+ };
  onForm(f=>hostAction({action:'guess',writer:Number(f.elements.writer.value)}));return;
  }
  const editable=n<2;

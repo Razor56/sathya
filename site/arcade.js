@@ -60,3 +60,34 @@ export function dealPractice(container) {
     hand.append(card);
   });
 }
+
+const sidekicks = [
+  {id:'dachshund', name:'Dachshund', action:'Sniff out a clue'},
+  {id:'dolphin', name:'Dolphin', action:'Dive for a clue'}
+];
+
+const nudges = [
+  ['Think of the film you texted her about after the credits.', 'Picture scrolling for a film together. Which title did she stop on?'],
+  ['The waiter is about to leave. What tiny detail would she call them back for?', 'Imagine ordering for her while she finds a table. What would you say?'],
+  ['Read your answer aloud. Which word gets the full Sathya emphasis?', 'Think of the last voice note that made you smile.'],
+  ['Try “The One Where We…” and see what memory finishes the sentence.', 'What detail would make her recognize the story halfway through the title?'],
+  ['Start with “Most likely to…” and make the ending very specific.', 'Think of a skill she uses so often she could teach a class in it.'],
+  ['What meeting spot would give away who sent the text?', 'Write the invitation exactly as it would appear on her lock screen.'],
+  ['Was there a day she showed up just when you needed her?', 'A tiny kindness counts. Where were you when it happened?']
+];
+
+export function sidekickPicker(selected) {
+  return '<fieldset class="companions"><legend>Pick your sidekick</legend>' + sidekicks.map(pet =>
+    '<label><input type="radio" name="pet" value="'+pet.id+'" '+(pet.id===selected?'checked':'')+'><span><img alt="" src="./art/'+pet.id+'.png">'+pet.name+'</span></label>'
+  ).join('') + '</fieldset>';
+}
+
+export function attachNudge(container, selected, round) {
+  const pet=sidekicks.find(item=>item.id===selected) || sidekicks[0];
+  container.innerHTML='<button class="nudge" type="button"><img src="./art/'+pet.id+'.png" alt="">'+pet.action+'</button><p class="idea" aria-live="polite"></p>';
+  let next=0;
+  container.querySelector('button').onclick=()=>{
+    container.querySelector('p').textContent=nudges[round][next];
+    next=(next+1)%nudges[round].length;
+  };
+}

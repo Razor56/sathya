@@ -19,3 +19,16 @@ button{box-shadow:0 3px 0 #24203c;border:2px solid #302843;border-radius:9px;tra
 @keyframes turn{from{transform:rotateY(75deg)}to{transform:rotateY(0)}}
 @media(max-width:610px){.board{grid-template-columns:1fr}.park{height:auto;max-height:180px;object-fit:cover;object-position:center 60%}.board-copy{padding:17px 20px}.board h1{font-size:3.55rem}.practice summary small{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.companions,.writer-cards{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:9px}
+.companions legend,.writer-cards legend{font-weight:750;margin-bottom:7px}
+.companions label,.writer-cards label{position:relative;cursor:pointer}
+.companions input,.writer-cards input{position:absolute;opacity:0;width:1px;height:1px}
+.companions span,.writer-cards span{display:flex;align-items:center;gap:6px;padding:8px 13px;border:2px solid #bcaf99;background:#fffaf2;border-radius:9px;min-height:44px;overflow-wrap:anywhere}
+.companions img,.nudge img{width:36px;image-rendering:pixelated}
+.companions input:checked+span,.writer-cards input:checked+span{background:#ffda7c;border-color:var(--ink);box-shadow:2px 2px var(--ink)}
+.companions input:focus-visible+span,.writer-cards input:focus-visible+span{outline:3px solid #6542ac;outline-offset:3px}
+.nudge{display:flex;align-items:center;gap:6px;background:#ddf4e9;color:#243c37;font-size:.88rem;padding:4px 10px;box-shadow:none}
+.idea{font-family:var(--serif);margin:.6em 0}.idea:empty{display:none}
+.envelope{width:100%;min-height:155px;background:#fbe5a9;color:var(--ink);display:grid;place-content:center;justify-items:center;gap:5px;border:2px dashed #6f5061}.envelope img{width:75px;image-rendering:pixelated}.envelope[hidden]{display:none}
+#clue:not([hidden]){animation:turn .28s ease-out}
