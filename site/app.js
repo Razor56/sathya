@@ -1,3 +1,4 @@
+import {welcome, journey, practice, dealPractice} from './arcade.js';
 import {rounds} from './rounds.js';
 const main=document.querySelector('main'), status=document.querySelector('#status');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -8,7 +9,6 @@ try{draft=JSON.parse(localStorage.getItem(storageKey));}catch{}
 draft ||= {name:'',answers:Array(7).fill(''),step:-1,receipt:crypto.randomUUID()};
 function persist(){localStorage.setItem(storageKey,JSON.stringify(draft));}
 function show(html){main.innerHTML=html;status.textContent='';window.scrollTo(0,0);}
-const track=n=>'<div class="track" aria-hidden="true">'+rounds.map((_,i)=>'<span class="'+(i<=n?'on':'')+'"></span>').join('')+'</div>';
 async function api(path,body,code){
  const base=window.SATHYA_API;
  if(!base && location.hostname==='razor56.github.io') throw Error('Submissions will open once the game host finishes setup. Your answers are saved on this device.');
@@ -29,10 +29,11 @@ function guest(){
  }
  const n=draft.step;
  if(n<0){
- show('<section class="ticket"><p class="kicker">A game in seven rounds</p><h1>For <i>Sathya.</i></h1><p>Her movie picks. Her exact order. The things only you remember. Can she guess which answers are yours?</p></section><form class="panel"><label>Your name<input required name="guest" autocomplete="name" maxlength="60" placeholder="The name Sathya knows you by" value="'+esc(draft.name)+'"></label><small class="hint">After Sathya plays, the group can read your answers with your name.</small><button type="submit">Start the seven rounds →</button></form>');
+ show(welcome+'<form class="panel"><label>Your name<input required name="guest" autocomplete="name" maxlength="60" placeholder="The name Sathya knows you by" value="'+esc(draft.name)+'"></label><small class="hint">After Sathya plays, the group can read your answers with your name.</small><button type="submit">Start the seven rounds →</button></form>'+practice);
+ dealPractice(main.querySelector('.practice'));
  onForm(f=>{const name=f.elements.guest.value.trim();if(!name)throw Error('Enter your name to start.');draft.name=name;draft.step=0;persist();guest();});return;
  }
- show('<p class="kicker">Round '+(n+1)+' of 7</p>'+track(n)+'<h1>'+esc(rounds[n][0])+'</h1><form class="panel"><label>'+esc(rounds[n][1])+'<textarea name="answer" maxlength="800" required>'+esc(draft.answers[n])+'</textarea></label><div class="actions"><button class="secondary" type="button" id="back">Back</button><button type="submit">'+(n===6?'Send my seven answers':'Next round →')+'</button></div></form>');
+ show('<p class="kicker">Round '+(n+1)+' of 7</p>'+journey(n)+'<h1>'+esc(rounds[n][0])+'</h1><form class="panel"><label>'+esc(rounds[n][1])+'<textarea name="answer"  maxlength="800" required>'+esc(draft.answers[n])+'</textarea></label>'+(n<2?'<small class="hint">Solo pick +3 · Shared pick +1 · Ruled out 0</small>':'')+'<div class="actions"><button class="secondary" type="button" id="back">Back</button><button type="submit">'+(n===6?'Send my seven answers':'Next round →')+'</button></div></form>');
  const field=main.querySelector('textarea');field.oninput=()=>{draft.answers[n]=field.value;persist();};
  main.querySelector('#back').onclick=()=>{draft.step--;persist();guest();};
  onForm(async()=>{if(!field.value.trim())throw Error('Write an answer to continue.');draft.answers[n]=field.value.trim();persist();
@@ -50,10 +51,10 @@ function picks(r){
 function results(data){
  const totals=new Map();
  for(const round of data.rounds.slice(0,2))for(const row of round.rows)totals.set(row.id,{name:row.name,score:(totals.get(row.id)?.score||0)+row.points});
- show('<section class="ticket"><p class="kicker">The shared reveal</p><h1>Her people.</h1><p>Seven rounds, in your own words.</p></section><h2>Movie &amp; food scores</h2>'+[...totals.values()].sort((a,b)=>b.score-a.score).map(r=>'<div class="row">'+esc(r.name)+' <b class="score">'+r.score+' pts</b></div>').join('')+'<h2>All seven reveals</h2>'+data.rounds.map(r=>'<details><summary>'+ (r.round+1)+'. '+esc(rounds[r.round][0])+'</summary>'+attribution(r)+picks(r)+'</details>').join('')+(mode()==='host'?'<p>Share this <a href="#results">results link</a> and the separate results passcode with your guests.</p>':''));
+ show('<section class="ticket"><p class="kicker">The shared reveal</p><h1>Her people.</h1><p>Sathya recognized '+data.rounds.filter(r=>r.writer===r.guess).length+' of 7 mystery writers.</p></section><h2>Movie &amp; food scores</h2>'+[...totals.values()].sort((a,b)=>b.score-a.score).map(r=>'<div class="row">'+esc(r.name)+' <b class="score">'+r.score+' pts</b></div>').join('')+'<h2>All seven reveals</h2>'+data.rounds.map(r=>'<details><summary>'+ (r.round+1)+'. '+esc(rounds[r.round][0])+'</summary>'+attribution(r)+picks(r)+'</details>').join('')+(mode()==='host'?'<p>Share this <a href="#results">results link</a> and the separate results passcode with your guests.</p>':''));
 }
 const person=(r,id)=>esc(r.options.find(o=>o.id===id)?.name||'');
-function attribution(r){return '<blockquote>'+esc(r.clue)+'</blockquote><p>Sathya guessed <b>'+person(r,r.guess)+'</b>. Written by <b>'+person(r,r.writer)+'</b>.</p>';}
+function attribution(r){const hit=r.guess===r.writer;return '<p class="verdict '+(hit?'hit':'miss')+'">'+(hit?'✦ She called it!':'Mystery writer revealed')+'</p><blockquote>'+esc(r.clue)+'</blockquote><p>Sathya guessed <b>'+person(r,r.guess)+'</b>. Written by <b>'+person(r,r.writer)+'</b>.</p>';}
 async function hostAction(body){
  const data=await api('host',{...body,revision:state.revision},roleCode);if(mode()==='host')renderState(data);
 }
@@ -64,7 +65,7 @@ function renderState(data){
  main.querySelector('#refresh').onclick=e=>{e.preventDefault();route();};onForm(()=>hostAction({action:'start'}));return;
  }
  const n=data.round;
- let head='<p class="kicker">Private reveal · '+(n+1)+' / 7</p>'+track(n)+'<h1>'+esc(rounds[n][0])+'</h1>';
+ let head='<p class="kicker">Private reveal · '+(n+1)+' / 7</p>'+journey(n)+'<h1>'+esc(rounds[n][0])+'</h1>';
  if(data.guess==null){
  show(head+'<blockquote>'+esc(data.clue)+'</blockquote><form><label>Who wrote this?<select name="writer" required><option value="">Choose a guest</option>'+data.options.map(o=>'<option value="'+o.id+'">'+esc(o.name)+'</option>').join('')+'</select></label><button type="submit">Reveal the writer</button></form>');
  onForm(f=>hostAction({action:'guess',writer:Number(f.elements.writer.value)}));return;
@@ -75,7 +76,7 @@ function renderState(data){
  function edits(){return Object.fromEntries(rows.map(el=>[el.dataset.id,{group:el.querySelector('.group').value,valid:el.querySelector('.valid').checked}]));}
  function preview(){
   const values=Object.values(edits());const key=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()||s.trim();
-  rows.forEach((el,i)=>{const v=values[i],points=!v.valid?0:values.filter(x=>x.valid&&key(x.group)===key(v.group)).length===1?3:1;el.querySelector('.score').textContent=points+' pts';});
+  rows.forEach((el,i)=>{const v=values[i],points=!v.valid?0:values.filter(x=>x.valid&&key(x.group)===key(v.group)).length===1?3:1;el.querySelector('.score').textContent=points===3?'✦ Solo pick +3':points===1?'Shared pick +1':'Ruled out · 0';});
  }
  if(editable){preview();main.querySelector('form').oninput=preview;}
  onForm(()=>hostAction({action:'advance',edits:edits()}));
